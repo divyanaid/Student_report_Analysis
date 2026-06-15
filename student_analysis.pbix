@@ -1,0 +1,52 @@
+CREATE DATABASE StudentFunnel;
+USE StudentFunnel;
+CREATE TABLE students(
+StudentID INT,
+StudentName VARCHAR(100),
+CollegeName VARCHAR(100),
+Department VARCHAR(50),
+RegistrationDate VARCHAR(20),
+ActiveStatus VARCHAR(10),
+AssessmentScore INT,
+AssessmentCompleted VARCHAR(10),
+CourseCompleted VARCHAR(10),
+PlacementReady VARCHAR(10)
+);
+SHOW TABLES;
+SELECT COUNT(*) FROM students;
+SELECT * FROM students;
+USE studentfunnel;
+/*Funnel Stage Count*/
+SELECT 
+'Registered' AS Stage, COUNT(*) AS Count FROM students
+UNION ALL
+SELECT 'Active', COUNT(*) FROM students WHERE ActiveStatus = 'Yes'
+UNION ALL
+SELECT 'Assessment Completed', COUNT(*) FROM students WHERE AssessmentCompleted = 'Yes'
+UNION ALL
+SELECT 'Course Completed', COUNT(*) FROM students WHERE CourseCompleted = 'Yes'
+UNION ALL
+SELECT 'Placement Ready', COUNT(*) FROM students WHERE PlacementReady = 'Yes';
+-- College wise Completion
+SELECT CollegeName,
+COUNT(*) AS Total_Students,
+SUM(CASE WHEN PlacementReady = 'Yes' THEN 1 ELSE 0 END) AS Placement_Ready,
+ROUND(SUM(CASE WHEN PlacementReady = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 1) AS Conversion_Rate
+FROM students
+GROUP BY CollegeName
+ORDER BY Conversion_Rate DESC;
+/*Department wise Analysis*/
+SELECT Department,
+COUNT(*) AS Total,
+SUM(CASE WHEN CourseCompleted = 'Yes' THEN 1 ELSE 0 END) AS Course_Completed,
+SUM(CASE WHEN PlacementReady = 'Yes' THEN 1 ELSE 0 END) AS Placement_Ready
+FROM students
+GROUP BY Department
+ORDER BY Placement_Ready DESC;
+/*Average Assessment Score by Department*/
+SELECT Department,
+ROUND(AVG(AssessmentScore), 1) AS Avg_Score,
+COUNT(*) AS Total_Students
+FROM students
+GROUP BY Department
+ORDER BY Avg_Score DESC;
